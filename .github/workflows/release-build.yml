@@ -5,6 +5,8 @@ on:
     branches: [main, work]
     paths-ignore:
       - 'README.md'
+      - 'src/*.jpg'
+      - 'src/*.png'
       - '.github/**'
   workflow_dispatch:
   schedule:
