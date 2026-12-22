@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -35,84 +40,46 @@ import kotlinx.coroutines.withContext
 import vegabobo.languageselector.R
 import vegabobo.languageselector.ui.screen.main.AppInfo
 
-private val SystemLabelBackground = Color(0xFFE0E0E0)
-private val SystemLabelContent = Color(0xFF424242)
-private val UserLabelBackground = Color(0xFFBBDEFB)
-private val UserLabelContent = Color(0xFF0D47A1)
-private val ModifiedLabelBackground = Color(0xFFFFE0B2)
-private val ModifiedLabelContent = Color(0xFFE65100)
 
 @Composable
 fun AppListItem(
     modifier: Modifier = Modifier,
     app: AppInfo,
+    first: Boolean = true,
+    last: Boolean = true,
     onClickApp: (String) -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .clickable { onClickApp(app.pkg) }
-            .then(modifier),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AppIcon(app = app)
-        Spacer(modifier = Modifier.padding(8.dp))
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy((-4).dp)
+    SegmentCard(modifier = modifier, first = first, last = last, onClick = { onClickApp(app.pkg) }) {
+        Row(
+            modifier = Modifier.padding(horizontal = Defaults.SpaceLarge, vertical = Defaults.SpaceMedium),
+            horizontalArrangement = Arrangement.spacedBy(Defaults.SpaceMedium + 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = app.name, fontSize = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-            Text(text = app.pkg, fontSize = 12.sp, maxLines = 1)
-            Row {
-                val (appTypeLabel, appTypeBackground, appTypeContent) = if (app.isSystemApp()) {
-                    Triple(
-                        stringResource(id = R.string.system_app_label),
-                        SystemLabelBackground,
-                        SystemLabelContent
-                    )
-                } else {
-                    Triple(
-                        stringResource(id = R.string.user_app_label),
-                        UserLabelBackground,
-                        UserLabelContent
-                    )
-                }
-                TextLabel(
-                    text = appTypeLabel,
-                    backgroundColor = appTypeBackground,
-                    contentColor = appTypeContent
-                )
-                if (app.isModified()) {
-                    TextLabel(
-                        text = stringResource(id = R.string.label_modified),
-                        backgroundColor = ModifiedLabelBackground,
-                        contentColor = ModifiedLabelContent
-                    )
+            AppIcon(app = app)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(app.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(app.pkg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (app.isSystemApp() || app.isModified()) {
+                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (app.isSystemApp()) {
+                            StateChip(
+                                stringResource(id = R.string.system_app_label),
+                                MaterialTheme.colorScheme.surfaceContainerHighest,
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (app.isModified()) {
+                            StateChip(stringResource(id = R.string.label_modified))
+                        }
+                    }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun TextLabel(
-    text: String,
-    backgroundColor: Color,
-    contentColor: Color
-) {
-    Box(Modifier.padding(top = 2.dp, end = 4.dp, bottom = 4.dp)) {
-        Box(
-            Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .background(backgroundColor)
-        ) {
-            Text(
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
-                text = text,
-                maxLines = 1,
-                lineHeight = 16.sp,
-                fontSize = 10.sp,
-                color = contentColor
-            )
+            ForwardChevron()
         }
     }
 }
@@ -141,14 +108,14 @@ private fun AppIcon(app: AppInfo) {
     val loadedBitmap = bitmap
     if (loadedBitmap == null) {
         Image(
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier.size(40.dp),
             painter = painterResource(R.drawable.icon_placeholder),
             contentDescription = null,
             contentScale = ContentScale.Fit,
         )
     } else {
         Image(
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier.size(40.dp),
             bitmap = loadedBitmap.asImageBitmap(),
             contentDescription = null,
             contentScale = ContentScale.Fit,

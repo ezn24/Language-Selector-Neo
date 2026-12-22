@@ -1,0 +1,37 @@
+<resources>
+    <string name="neo_appearance">Aparência</string>
+    <string name="neo_theme">Tema</string>
+    <string name="neo_theme_system">Seguir o sistema</string>
+    <string name="neo_theme_light">Claro</string>
+    <string name="neo_theme_dark">Escuro</string>
+    <string name="neo_pure_black">Preto puro</string>
+    <string name="neo_pure_black_hint">Usar fundo preto no modo escuro</string>
+    <string name="neo_service_error">Não foi possível concluir a operação. Verifique o serviço de idiomas nas configurações.</string>
+    <string name="neo_settings">Configurações</string>
+    <string name="neo_permissions">Permissões</string>
+    <string name="neo_connected">Serviço de idiomas conectado</string>
+    <string name="neo_offline">Shizuku não está em execução · Abrir Shizuku</string>
+    <string name="neo_denied">Permissão necessária · Autorizar</string>
+    <string name="neo_waiting">Autorizado · Reconectar</string>
+    <string name="neo_backup">Backup e restauração</string>
+    <string name="neo_export">Exportar idiomas dos apps</string>
+    <string name="neo_restore">Restaurar idiomas dos apps</string>
+    <string name="neo_auto">Backup automático</string>
+    <string name="neo_auto_hint">Salvar um novo arquivo ao abrir o app com o serviço disponível, no máximo uma vez a cada 24 horas.</string>
+    <string name="neo_exported">Backup exportado</string>
+    <string name="neo_failed">Falha na operação: %1$s</string>
+    <string name="neo_preview">Aplicar a %1$d apps e ignorar %2$d não instalados. Os demais apps não serão alterados.</string>
+    <string name="neo_partial">Restauração interrompida após %1$d apps.</string>
+    <string name="neo_restored">%1$d apps restaurados.</string>
+    <string name="search">Pesquisar apps</string>
+    <string name="search_no_results">Nenhum resultado</string>
+    <string name="search_start_typing">Digite para pesquisar</string>
+    <string name="filter_show_system">Mostrar apps do sistema</string>
+    <string name="filter_show_modified">Mostrar modificados</string>
+    <string name="search_history_title">Histórico de pesquisa</string>
+    <string name="search_history_clear">Limpar histórico</string>
+    <string name="label_modified">Modificado</string>
+    <string name="snackbar_modified_moved_up">App modificado movido para cima</string>
+    <string name="snackbar_unmodified_moved_down">App sem modificação movido para baixo</string>
+    <string name="snackbar_action_navigate">Ir para o app</string>
+</resources>

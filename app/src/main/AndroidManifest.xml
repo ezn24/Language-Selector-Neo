@@ -20,6 +20,7 @@
         android:theme="@style/Theme.LanguageSelector">
         <activity
             android:name=".MainActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true"
             android:theme="@style/Theme.LanguageSelector">
             <intent-filter>

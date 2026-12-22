@@ -15,9 +15,9 @@ enum class SnackBarDisplay {
 }
 
 data class MainScreenState(
-    val listOfApps: MutableList<AppInfo> = mutableStateListOf(),
+    val listOfApps: List<AppInfo> = emptyList(),
     val history: MutableList<AppInfo> = mutableStateListOf(),
-    val searchResults: MutableList<AppInfo> = mutableStateListOf(),
+    val searchResults: List<AppInfo> = emptyList(),
     val operationMode: OperationMode = OperationMode.CHECKING,
     val isDropdownVisible: Boolean = false,
     val isAboutDialogVisible: Boolean = false,
@@ -47,6 +47,17 @@ data class AppInfo(
 
 fun AppInfo.toAppInfoEntity(): AppInfoEntity {
     return AppInfoEntity(this.pkg, this.name, System.currentTimeMillis())
+}
+
+internal fun filterApps(apps: List<AppInfo>, query: String, labels: List<AppLabels>): List<AppInfo> {
+    val queryText = query.trim()
+    val showSystem = AppLabels.SYSTEM_APP in labels
+    val modifiedOnly = AppLabels.MODIFIED in labels
+    return apps.filter { app ->
+        (showSystem || !app.isSystemApp()) && (!modifiedOnly || app.isModified()) &&
+            (queryText.isEmpty() || app.name.contains(queryText, ignoreCase = true) ||
+                app.pkg.contains(queryText, ignoreCase = true))
+    }
 }
 
 fun PackageManager.getLabel(applicationInfo: ApplicationInfo): String {

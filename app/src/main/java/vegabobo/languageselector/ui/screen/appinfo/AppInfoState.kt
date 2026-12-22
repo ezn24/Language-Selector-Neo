@@ -19,10 +19,12 @@ data class SingleLocale(
 }
 
 data class AppInfoState(
+    val serviceError: Boolean = false,
     val appIcon: Drawable? = null,
     val appName: String = "",
     val appPackage: String = "",
     val currentLanguage: String = "",
+    val currentLanguageTag: String? = null,
     val listOfSuggestedLanguages: MutableList<SingleLocale> = mutableStateListOf(),
     val listOfPinnedLanguages: MutableList<SingleLocale> = mutableStateListOf(),
     val selectedLanguage: Int = -1,

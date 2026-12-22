@@ -23,6 +23,10 @@ import vegabobo.languageselector.service.UserServiceProvider
 import vegabobo.languageselector.ui.screen.Navigation
 import vegabobo.languageselector.ui.screen.main.OperationMode
 import vegabobo.languageselector.ui.theme.LanguageSelector
+import vegabobo.languageselector.ui.theme.Appearance
+import vegabobo.languageselector.ui.theme.ThemeMode
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.*
 
 object ShizukuArgs {
     val userServiceArgs =
@@ -39,9 +43,10 @@ object ShizukuArgs {
 @AndroidEntryPoint
 class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListener {
 
-    init {
-        Shell.enableVerboseLogging = BuildConfig.DEBUG
-        Shell.setDefaultBuilder(Shell.Builder.create().setTimeout(10))
+    private val binderReceived = Shizuku.OnBinderReceivedListener {
+        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+            requestShizukuPermissionIfNeeded()
+        }
     }
 
     val acRequestCode = 1
@@ -54,7 +59,7 @@ class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListe
     private val REQUEST_PERMISSION_RESULT_LISTENER = this::onRequestPermissionResult
 
     override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
-        if (grantResult == PackageManager.PERMISSION_GRANTED)
+        if (requestCode == acRequestCode && grantResult == PackageManager.PERMISSION_GRANTED)
             bindShizuku()
     }
 
@@ -63,7 +68,7 @@ class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListe
             return
         }
         if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-            bindShizuku()
+            if (!UserServiceProvider.isConnected()) bindShizuku()
             return
         }
         if (hasRequestedShizukuPermission || Shizuku.shouldShowRequestPermissionRationale()) {
@@ -78,9 +83,20 @@ class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListe
         hasRequestedShizukuPermission =
             savedInstanceState?.getBoolean(STATE_SHIZUKU_PERMISSION_REQUESTED) ?: false
         Shizuku.addRequestPermissionResultListener(REQUEST_PERMISSION_RESULT_LISTENER)
+        Shizuku.addBinderReceivedListener(binderReceived)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.isNavigationBarContrastEnforced = false
         setContent {
-            LanguageSelector { Navigation() }
+            val prefs = remember { getSharedPreferences("appearance", MODE_PRIVATE) }
+            var appearance by remember {
+                mutableStateOf(Appearance(ThemeMode.fromPreference(prefs.getString("mode", null)), prefs.getBoolean("pure_black", false)))
+            }
+            LanguageSelector(darkTheme = appearance.mode.isDark(isSystemInDarkTheme()), pureBlack = appearance.pureBlack) {
+                Navigation(appearance) { updated ->
+                    appearance = updated
+                    prefs.edit().putString("mode", updated.mode.name).putBoolean("pure_black", updated.pureBlack).apply()
+                }
+            }
         }
 
         RootReceivedListener.setListener(object : IRootListener {
@@ -89,17 +105,6 @@ class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListe
                 RootService.bind(intent, UserServiceProvider.connection)
             }
         })
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (
-            Shizuku.pingBinder() &&
-            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED &&
-            !UserServiceProvider.isConnected()
-        ) {
-            bindShizuku()
-        }
     }
 
     override fun onPostResume() {
@@ -117,16 +122,17 @@ class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListe
     }
 
     override fun onDestroy() {
+        Shizuku.removeBinderReceivedListener(binderReceived)
         Shizuku.removeRequestPermissionResultListener(REQUEST_PERMISSION_RESULT_LISTENER)
         RootReceivedListener.destroy()
         if (UserServiceProvider.isConnected()) {
             when (UserServiceProvider.opMode) {
                 OperationMode.ROOT -> RootService.unbind(UserServiceProvider.connection)
-                OperationMode.SHIZUKU -> Shizuku.unbindUserService(
+                OperationMode.SHIZUKU -> runCatching { Shizuku.unbindUserService(
                     ShizukuArgs.userServiceArgs,
                     UserServiceProvider.connection,
                     true
-                )
+                ) }
 
                 else -> Log.d(BuildConfig.APPLICATION_ID, "UserService not bound.")
             }

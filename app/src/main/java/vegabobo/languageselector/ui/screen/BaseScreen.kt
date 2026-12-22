@@ -5,16 +5,21 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.foundation.shape.RoundedCornerShape
+import vegabobo.languageselector.ui.components.Defaults
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.font.FontWeight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,7 +36,7 @@ fun BaseScreen(
     val defScrollBehavior = topBar != null || title?.isNotEmpty() == true
     val scrollBehavior =
         if (defScrollBehavior)
-            TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+            TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
         else
             null
 
@@ -50,16 +55,28 @@ fun BaseScreen(
             SnackbarHost(
                 hostState = snackBarHost,
                 modifier = snackBarHostModifier,
-            )
+            ) { data ->
+                Snackbar(
+                    data,
+                    shape = RoundedCornerShape(Defaults.CornerLarge),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    actionColor = MaterialTheme.colorScheme.primary,
+                )
+            }
         },
         topBar = {
             if (topBar != null) {
                 topBar(scrollBehavior!!)
             } else if (title?.isNotEmpty() == true) {
-                TopAppBar(
+                MediumTopAppBar(
                     scrollBehavior = scrollBehavior,
                     navigationIcon = { navIcon?.invoke() },
-                    title = { Text(title) },
+                    title = { Text(title, fontWeight = FontWeight.Bold) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        scrolledContainerColor = MaterialTheme.colorScheme.background,
+                    ),
                     actions = { actions(this) }
                 )
             }

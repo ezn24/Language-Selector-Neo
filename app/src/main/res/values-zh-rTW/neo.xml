@@ -1,0 +1,26 @@
+<resources>
+    <string name="neo_appearance">外觀</string>
+    <string name="neo_theme">主題</string>
+    <string name="neo_theme_system">跟隨系統</string>
+    <string name="neo_theme_light">淺色</string>
+    <string name="neo_theme_dark">深色</string>
+    <string name="neo_pure_black">純黑</string>
+    <string name="neo_pure_black_hint">深色模式下使用全黑背景</string>
+    <string name="neo_service_error">操作未完成，請在設定檢查語言服務。</string>
+    <string name="neo_settings">設定</string>
+    <string name="neo_permissions">權限</string>
+    <string name="neo_connected">語言服務已連線</string>
+    <string name="neo_offline">Shizuku 未啟動 · 開啟 Shizuku</string>
+    <string name="neo_denied">尚未授權 · 前往授權</string>
+    <string name="neo_waiting">已授權 · 重新連線</string>
+    <string name="neo_backup">備份與還原</string>
+    <string name="neo_export">匯出 App 語言</string>
+    <string name="neo_restore">還原 App 語言</string>
+    <string name="neo_auto">自動備份</string>
+    <string name="neo_auto_hint">開啟本程式且服務可用時建立新檔，每 24 小時最多一次。</string>
+    <string name="neo_exported">備份已匯出</string>
+    <string name="neo_failed">操作失敗：%1$s</string>
+    <string name="neo_preview">將套用至 %1$d 個 App，略過 %2$d 個未安裝的 App。其他 App 維持不變。</string>
+    <string name="neo_partial">還原中斷，已套用至 %1$d 個 App。</string>
+    <string name="neo_restored">已還原 %1$d 個 App。</string>
+</resources>

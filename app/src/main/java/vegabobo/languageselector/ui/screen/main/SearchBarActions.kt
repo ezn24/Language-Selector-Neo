@@ -23,7 +23,6 @@ fun SearchBarActions(
     onClickToggleDropdown: () -> Unit,
     onToggleDropdown: () -> Unit,
     onClickToggleSystemApps: () -> Unit,
-    onClickAbout: () -> Unit
 ) {
     Box(
         modifier = Modifier.wrapContentSize(Alignment.Center)
@@ -46,10 +45,6 @@ fun SearchBarActions(
                     )
                 },
                 onClick = { onClickToggleSystemApps() }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.about)) },
-                onClick = { onClickAbout(); onClickToggleDropdown() }
             )
         }
     }

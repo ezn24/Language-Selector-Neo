@@ -1,6 +1,7 @@
 [versions]
 aboutlibraries = "15.3.0"
 libsu = "6.0.0"
+haze = "1.6.0"
 hiddenapibypass = "6.2"
 hilt = "2.60.1"
 hilt-navigation-compose = "1.4.0"
@@ -32,6 +33,7 @@ hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", vers
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
+haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core-ktx" }
 lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle-runtime-ktx" }

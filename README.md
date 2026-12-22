@@ -55,6 +55,23 @@ Get the latest APK from the [GitHub Releases](https://github.com/ezn24/Language-
 
 > Language Selector Neo does **not** translate apps. It only asks Android to launch the selected app with a chosen locale. If the app does not include that language, it may keep showing its original language.
 
+## Settings and backups
+
+The App tab keeps search and filters with the list. Open Settings to check the language service,
+authorize Shizuku, or export per-app language overrides to a JSON document. Restore previews
+the number of installed and missing apps before applying anything. Apps omitted from the file
+are not reset. Backups contain package names and language tags, not app data.
+
+Enable automatic backup and choose a folder in the Android document picker. Neo creates a new
+dated file when opened with a working language service, at most once per 24 hours. It does not
+run while the app is closed. An incomplete scan does not replace an earlier backup.
+
+## Building
+
+Install JDK 21 and Android SDK Platform 37. Set `ANDROID_HOME` to the SDK directory (or configure
+`sdk.dir` in `local.properties`). On Windows run `.\gradlew.bat assembleDebug`; on Linux/macOS run
+`./gradlew assembleDebug`. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
 ## ⚡ Quick Settings Tile
 
 Pin one or more languages in the language picker, then add the Language Selector Neo tile from Android Quick Settings.

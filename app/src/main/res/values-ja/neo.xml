@@ -1,0 +1,37 @@
+<resources>
+    <string name="neo_appearance">外観</string>
+    <string name="neo_theme">テーマ</string>
+    <string name="neo_theme_system">システム設定に従う</string>
+    <string name="neo_theme_light">ライト</string>
+    <string name="neo_theme_dark">ダーク</string>
+    <string name="neo_pure_black">ピュアブラック</string>
+    <string name="neo_pure_black_hint">ダークモードで背景を黒にする</string>
+    <string name="neo_service_error">操作を完了できませんでした。設定で言語サービスを確認してください。</string>
+    <string name="neo_settings">設定</string>
+    <string name="neo_permissions">権限</string>
+    <string name="neo_connected">言語サービスに接続済み</string>
+    <string name="neo_offline">Shizuku が起動していません · Shizuku を開く</string>
+    <string name="neo_denied">権限が必要です · 許可する</string>
+    <string name="neo_waiting">許可済み · 再接続</string>
+    <string name="neo_backup">バックアップと復元</string>
+    <string name="neo_export">アプリの言語設定をエクスポート</string>
+    <string name="neo_restore">アプリの言語設定を復元</string>
+    <string name="neo_auto">自動バックアップ</string>
+    <string name="neo_auto_hint">アプリを開いて言語サービスが利用可能なとき、24 時間に 1 回まで保存します。</string>
+    <string name="neo_exported">バックアップをエクスポートしました</string>
+    <string name="neo_failed">操作に失敗しました：%1$s</string>
+    <string name="neo_preview">%1$d 件に適用し、未インストールの %2$d 件をスキップします。他のアプリは変更されません。</string>
+    <string name="neo_partial">復元が中断されました。%1$d 件に適用済みです。</string>
+    <string name="neo_restored">%1$d 件のアプリを復元しました。</string>
+    <string name="search">アプリを検索</string>
+    <string name="search_no_results">検索結果がありません</string>
+    <string name="search_start_typing">入力して検索</string>
+    <string name="filter_show_system">システムアプリを表示</string>
+    <string name="filter_show_modified">変更済みを表示</string>
+    <string name="search_history_title">検索履歴</string>
+    <string name="search_history_clear">履歴を消去</string>
+    <string name="label_modified">変更済み</string>
+    <string name="snackbar_modified_moved_up">変更したアプリを上に移動しました</string>
+    <string name="snackbar_unmodified_moved_down">変更を解除したアプリを下に移動しました</string>
+    <string name="snackbar_action_navigate">移動</string>
+</resources>

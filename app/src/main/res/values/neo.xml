@@ -1,0 +1,27 @@
+<resources>
+    <string name="neo_appearance">Appearance</string>
+    <string name="neo_theme">Theme</string>
+    <string name="neo_theme_system">Follow system</string>
+    <string name="neo_theme_light">Light</string>
+    <string name="neo_theme_dark">Dark</string>
+    <string name="neo_pure_black">Pure black</string>
+    <string name="neo_pure_black_hint">Use a black background in dark mode</string>
+    <string name="neo_page_title" translatable="false">Language Selector Neo</string>
+    <string name="neo_service_error">Could not complete the operation. Check the language service in Settings.</string>
+    <string name="neo_settings">Settings</string>
+    <string name="neo_permissions">Permissions</string>
+    <string name="neo_connected">Language service connected</string>
+    <string name="neo_offline">Shizuku is not running · Open Shizuku</string>
+    <string name="neo_denied">Permission required · Authorize</string>
+    <string name="neo_waiting">Authorized · Reconnect</string>
+    <string name="neo_backup">Backup and restore</string>
+    <string name="neo_export">Export app languages</string>
+    <string name="neo_restore">Restore app languages</string>
+    <string name="neo_auto">Automatic backup</string>
+    <string name="neo_auto_hint">Save a new file when the app opens and the service is available, at most once every 24 hours.</string>
+    <string name="neo_exported">Backup exported</string>
+    <string name="neo_failed">Operation failed: %1$s</string>
+    <string name="neo_preview">Apply to %1$d apps; skip %2$d not installed. Other apps are unchanged.</string>
+    <string name="neo_partial">Restore interrupted after %1$d apps.</string>
+    <string name="neo_restored">Restored %1$d apps.</string>
+</resources>

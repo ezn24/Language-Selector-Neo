@@ -9,11 +9,15 @@ import androidx.lifecycle.viewModelScope
 import com.topjohnwu.superuser.Shell
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -43,6 +47,8 @@ class MainScreenVm @Inject constructor(
     var lastSelectedApp: AppInfo? = null
     val dao = appInfoDb.appInfoDao()
     private var localeScanJob: Job? = null
+    private var loadJob: Job? = null
+    private var reloadJob: Job? = null
     private val shizukuPermissionResultListener =
         Shizuku.OnRequestPermissionResultListener { _, grantResult ->
             _uiState.update {
@@ -103,9 +109,9 @@ class MainScreenVm @Inject constructor(
         )
     }
 
-    fun parseAppInfo(a: ApplicationInfo): AppInfo {
+    private suspend fun parseAppInfo(a: ApplicationInfo): AppInfo? {
         val basicAppInfo = parseBasicAppInfo(a)
-        val service = UserServiceProvider.getService()
+        val service = UserServiceProvider.getServiceOrNull() ?: return null
         val languagePreferences = service.getApplicationLocales(a.packageName)
         val labels = basicAppInfo.labels.toMutableList()
         if (!languagePreferences.isEmpty)
@@ -114,8 +120,9 @@ class MainScreenVm @Inject constructor(
     }
 
     fun fillListOfApps() {
+        loadJob?.cancel()
         localeScanJob?.cancel()
-        viewModelScope.launch(Dispatchers.IO) {
+        loadJob = viewModelScope.launch(Dispatchers.IO) {
             val cachedApps = loadCachedAppList()
             val showedCachedApps = displayCachedAppList(cachedApps)
             val cachedModifiedPackages = cachedApps
@@ -149,72 +156,36 @@ class MainScreenVm @Inject constructor(
 
     private fun scanLanguageStates(packages: List<ApplicationInfo>) {
         localeScanJob = viewModelScope.launch(Dispatchers.IO) {
-            val service = runCatching { UserServiceProvider.getService() }.getOrNull() ?: return@launch
-            val modifiedPackages = mutableSetOf<String>()
-            val pendingModifiedPackages = mutableSetOf<String>()
-            var scannedCount = 0
-            var lastUiUpdateAt = 0L
-
-            for (packageInfo in packages) {
-                val languagePreferences = runCatching {
-                    service.getApplicationLocales(packageInfo.packageName)
-                }.getOrNull()
-
-                if (languagePreferences?.isEmpty == false && modifiedPackages.add(packageInfo.packageName)) {
-                    pendingModifiedPackages.add(packageInfo.packageName)
-                }
-
-                scannedCount++
-                val now = System.currentTimeMillis()
-                if (pendingModifiedPackages.isNotEmpty() &&
-                    scannedCount % LOCALE_SCAN_BATCH_SIZE == 0 &&
-                    now - lastUiUpdateAt >= LOCALE_SCAN_UPDATE_MIN_INTERVAL_MS
-                ) {
-                    applyLanguageScanDelta(pendingModifiedPackages.toSet())
-                    pendingModifiedPackages.clear()
-                    lastUiUpdateAt = now
-                }
-
-                if (scannedCount % LOCALE_SCAN_COOPERATIVE_YIELD_SIZE == 0) {
-                    delay(1)
-                }
+            UserServiceProvider.connection.binder.collectLatest { service ->
+                if (service != null) scanConnectedPackages(packages, service)
             }
-
-            if (pendingModifiedPackages.isNotEmpty()) {
-                applyLanguageScanDelta(pendingModifiedPackages)
-            }
-            applyLanguageScanFinalSort(modifiedPackages)
         }
     }
 
-    private suspend fun applyLanguageScanDelta(newModifiedPackages: Set<String>) {
-        withContext(Dispatchers.Main) {
-            updateModifiedLabelsInPlace(_uiState.value.listOfApps, newModifiedPackages)
-            updateModifiedLabelsInPlace(_uiState.value.searchResults, newModifiedPackages)
+    private suspend fun scanConnectedPackages(packages: List<ApplicationInfo>, service: vegabobo.languageselector.IUserService) {
+        val modifiedPackages = mutableSetOf<String>()
+        for ((index, info) in packages.withIndex()) {
+            currentCoroutineContext().ensureActive()
+            val locales = try {
+                service.getApplicationLocales(info.packageName) ?: return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return
+            }
+            if (!locales.isEmpty) modifiedPackages.add(info.packageName)
+            if ((index + 1) % LOCALE_SCAN_COOPERATIVE_YIELD_SIZE == 0) delay(2)
         }
-    }
 
-    private suspend fun applyLanguageScanFinalSort(modifiedPackages: Set<String>) {
-        val appsSnapshot = withContext(Dispatchers.Main) {
-            _uiState.value.listOfApps.toList()
+        val apps = _uiState.value.listOfApps
+        val sorted = withContext(Dispatchers.Default) {
+            apps.map { app ->
+                val modified = app.pkg in modifiedPackages
+                if (app.isModified() == modified) app
+                else app.copy(labels = if (modified) app.labels + AppLabels.MODIFIED else app.labels - AppLabels.MODIFIED)
+            }.sortedWith(appOrder)
         }
-        val sortedApps = withContext(Dispatchers.Default) {
-            appsSnapshot.map { appInfo ->
-                val labels = appInfo.labels.toMutableList()
-                val isModified = appInfo.pkg in modifiedPackages
-                if (isModified && !labels.contains(AppLabels.MODIFIED)) {
-                    labels.add(AppLabels.MODIFIED)
-                } else if (!isModified) {
-                    labels.remove(AppLabels.MODIFIED)
-                }
-                appInfo.copy(labels = labels)
-            }.sortedWith(
-                compareByDescending<AppInfo> { it.isModified() }
-                    .thenBy { it.name.lowercase() }
-            )
-        }
-        replaceAppLists(sortedApps)
-        saveCachedAppList(sortedApps)
+        if (replaceAppLists(sorted, expected = apps)) saveCachedAppList(sorted)
     }
 
     private suspend fun displayCachedAppList(cachedApps: List<AppInfo>): Boolean {
@@ -271,28 +242,16 @@ class MainScreenVm @Inject constructor(
             .apply()
     }
 
-    private fun updateModifiedLabelsInPlace(apps: MutableList<AppInfo>, modifiedPackages: Set<String>) {
-        for (index in apps.indices) {
-            val appInfo = apps[index]
-            if (appInfo.pkg !in modifiedPackages || appInfo.isModified()) {
-                continue
-            }
-            apps[index] = appInfo.copy(labels = appInfo.labels + AppLabels.MODIFIED)
-        }
-    }
-
-    private suspend fun replaceAppLists(apps: List<AppInfo>) {
+    private suspend fun replaceAppLists(apps: List<AppInfo>, expected: List<AppInfo>? = null): Boolean =
         withContext(Dispatchers.Main) {
-            _uiState.value.listOfApps.clear()
-            _uiState.value.listOfApps.addAll(apps)
-            if (_uiState.value.searchTextFieldValue.isBlank()) {
-                _uiState.value.searchResults.clear()
-                _uiState.value.searchResults.addAll(apps)
-            } else {
-                launchSearch(_uiState.value.searchTextFieldValue, debounce = false)
+            val state = _uiState.value
+            if ((expected != null && state.listOfApps !== expected) || state.listOfApps == apps) {
+                return@withContext false
             }
+            _uiState.update { it.copy(listOfApps = apps) }
+            if (state.isExpanded) launchSearch(state.searchTextFieldValue, debounce = false)
+            true
         }
-    }
 
     fun getInstalledPackages(): List<ApplicationInfo> {
         return app.packageManager.getInstalledApplications(
@@ -332,9 +291,8 @@ class MainScreenVm @Inject constructor(
     private var searchJob: Job? = null
 
     companion object {
-        private const val SEARCH_DEBOUNCE_MS = 300L
-        private const val LOCALE_SCAN_BATCH_SIZE = 80
-        private const val LOCALE_SCAN_UPDATE_MIN_INTERVAL_MS = 500L
+        private const val SEARCH_DEBOUNCE_MS = 120L
+        private val appOrder = compareByDescending<AppInfo> { it.isModified() }.thenBy { it.name.lowercase() }
         private const val LOCALE_SCAN_COOPERATIVE_YIELD_SIZE = 40
         private const val PREF_SHOW_SYSTEM_APPS_HOME = "show_system_apps_home"
         private const val PREF_APP_LIST_CACHE = "app_list_cache"
@@ -365,38 +323,13 @@ class MainScreenVm @Inject constructor(
                 delay(SEARCH_DEBOUNCE_MS)
             }
 
-            val appsSnapshot = _uiState.value.listOfApps.toList()
+            val appsSnapshot = _uiState.value.listOfApps
             val selectedLabels = _uiState.value.selectLabels.toList()
-            val requireModified = selectedLabels.contains(AppLabels.MODIFIED)
-            val showSystemApps = selectedLabels.contains(AppLabels.SYSTEM_APP)
-            val normalizedQuery = query.trim().lowercase()
-
             val results = withContext(Dispatchers.Default) {
-                val queryFiltered = if (normalizedQuery.isEmpty()) {
-                    appsSnapshot
-                } else {
-                    appsSnapshot.filter {
-                        it.pkg.lowercase().contains(normalizedQuery) ||
-                                it.name.lowercase().contains(normalizedQuery)
-                    }
-                }
-
-                queryFiltered.filter { app ->
-                    if (requireModified && !app.isModified()) {
-                        return@filter false
-                    }
-
-                    if (!showSystemApps && app.isSystemApp()) {
-                        return@filter false
-                    }
-
-                    true
-                }
+                filterApps(appsSnapshot, query, selectedLabels)
             }
 
-            val searchResults = _uiState.value.searchResults
-            searchResults.clear()
-            searchResults.addAll(results)
+            _uiState.update { it.copy(searchResults = results) }
         }
     }
 
@@ -404,10 +337,10 @@ class MainScreenVm @Inject constructor(
         val isExpanded = !uiState.value.isExpanded
         _uiState.update { it.copy(isExpanded = isExpanded) }
         if (isExpanded)
-            updateHistory()
+            launchSearch(_uiState.value.searchTextFieldValue, debounce = false)
         else {
+            searchJob?.cancel()
             _uiState.update { it.copy(searchTextFieldValue = "") }
-            launchSearch("", debounce = false)
         }
     }
 
@@ -454,22 +387,38 @@ class MainScreenVm @Inject constructor(
     }
 
     fun reloadLastSelectedItem() {
-        if (lastSelectedApp == null) return
-        val pkg = app.packageManager.getApplicationInfo(lastSelectedApp!!.pkg, 0)
-        val updatedAi = parseAppInfo(pkg)
-        val apps = _uiState.value.listOfApps
-        val idx = apps.indexOfFirst { it.pkg == updatedAi.pkg }
-        if (idx != -1 && updatedAi.labels != apps[idx].labels) {
-            apps[idx] = updatedAi
-            val newList = _uiState.value.listOfApps.sortedBy { it.name.lowercase() }
-                .sortedBy { !it.isModified() }.toMutableList()
-            _uiState.update {
-                it.copy(
-                    listOfApps = newList,
-                    snackBarDisplay = if (updatedAi.isModified()) SnackBarDisplay.MOVED_TO_TOP else SnackBarDisplay.MOVED_TO_BOTTOM
-                )
+        val selected = lastSelectedApp ?: return
+        reloadJob?.cancel()
+        reloadJob = viewModelScope.launch {
+            val updatedAi = withContext(Dispatchers.IO) {
+                try {
+                    val pkg = app.packageManager.getApplicationInfo(selected.pkg, 0)
+                    parseAppInfo(pkg)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            } ?: return@launch
+            val apps = _uiState.value.listOfApps
+            val idx = apps.indexOfFirst { it.pkg == updatedAi.pkg }
+            if (idx != -1 && updatedAi.labels != apps[idx].labels) {
+                val sorted = withContext(Dispatchers.Default) {
+                    apps.map { if (it.pkg == updatedAi.pkg) updatedAi else it }.sortedWith(appOrder)
+                }
+                if (_uiState.value.listOfApps !== apps) return@launch
+                replaceAppLists(sorted)
+                _uiState.update {
+                    it.copy(
+                        snackBarDisplay = if (updatedAi.isModified()) {
+                            SnackBarDisplay.MOVED_TO_TOP
+                        } else {
+                            SnackBarDisplay.MOVED_TO_BOTTOM
+                        }
+                    )
+                }
+                withContext(Dispatchers.IO) { saveCachedAppList(sorted) }
             }
-            return
         }
     }
 

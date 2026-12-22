@@ -39,9 +39,12 @@ class AppInfoVm @Inject constructor(
 
     lateinit var appInfo: ApplicationInfo
 
-    fun initFromAppId(appId: String) {
-        appInfo =
+    fun initFromAppId(appId: String): Boolean {
+        appInfo = try {
             app.packageManager.getApplicationInfo(appId, PackageManager.ApplicationInfoFlags.of(0))
+        } catch (_: PackageManager.NameNotFoundException) {
+            return false
+        }
         _uiState.update {
             it.copy(
                 appName = app.packageManager.getLabel(appInfo),
@@ -51,24 +54,27 @@ class AppInfoVm @Inject constructor(
         }
 
         UserServiceProvider.run {
-            _uiState.value.listOfSuggestedLanguages.clear()
-            for (locale in 0 until systemLocales.size()) {
-                val thisLocale = systemLocales[locale]
-                val thisLLI =
+            val locales = systemLocales
+            val suggested = (0 until locales.size()).map { index ->
+                val thisLocale = locales[index]
                     SingleLocale(thisLocale.capDisplayName(), thisLocale.toLanguageTag())
-                _uiState.value.listOfSuggestedLanguages.add(thisLLI)
-                updateCurrentLanguageState()
             }
+            val current = getApplicationLocales(appId)
+            _uiState.update { it.copy(listOfSuggestedLanguages = suggested.toMutableList(),
+                currentLanguage = current[0]?.capDisplayName().orEmpty(),
+                currentLanguageTag = current[0]?.toLanguageTag()) }
         }
 
         _uiState.update { it.copy(listOfAllLanguages = localeManager.localeList) }
+        return true
     }
 
     fun updateCurrentLanguageState() {
         UserServiceProvider.run {
             val currentLocale = getApplicationLocales(appInfo.packageName)
-            if (!currentLocale.isEmpty)
-                _uiState.update { it.copy(currentLanguage = currentLocale.get(0).capDisplayName()) }
+            val locale = currentLocale[0]
+            _uiState.update { it.copy(currentLanguage = locale?.capDisplayName().orEmpty(),
+                currentLanguageTag = locale?.toLanguageTag()) }
         }
     }
 
@@ -81,7 +87,7 @@ class AppInfoVm @Inject constructor(
     }
 
     fun onClickLocale(singleLocale: SingleLocale) {
-        UserServiceProvider.run {
+        UserServiceProvider.run(onFail = ::serviceFailed) {
             setApplicationLocales(
                 appInfo.packageName,
                 LocaleList(singleLocale.toLocale())
@@ -106,21 +112,24 @@ class AppInfoVm @Inject constructor(
     }
 
     fun onClickResetLang() {
-        UserServiceProvider.run {
+        UserServiceProvider.run(onFail = ::serviceFailed) {
             setApplicationLocales(appInfo.packageName, LocaleList())
             updateCurrentLanguageState()
-            _uiState.update { it.copy(currentLanguage = "") }
+            _uiState.update { it.copy(currentLanguage = "", currentLanguageTag = null) }
         }
     }
 
     fun onClickForceClose() {
-        UserServiceProvider.run {
+        UserServiceProvider.run(onFail = ::serviceFailed) {
             forceStopPackage(appInfo.packageName)
         }
     }
 
     fun getSp(): SharedPreferences =
         app.getSharedPreferences(BuildConfig.APPLICATION_ID, Context.MODE_PRIVATE)
+
+    private fun serviceFailed() = _uiState.update { it.copy(serviceError = true) }
+    fun clearServiceError() = _uiState.update { it.copy(serviceError = false) }
 
     fun onPinLang(singleLocale: SingleLocale) {
         val sp = getSp()

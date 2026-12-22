@@ -40,6 +40,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             signingConfig =
                 signingConfigs.findByName("ciRelease") ?: signingConfigs.getByName("debug")
@@ -68,6 +72,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     debugImplementation(libs.ui.tooling)
     debugImplementation(libs.ui.test.manifest)
 
@@ -94,6 +99,7 @@ dependencies {
 
     implementation(libs.aboutlibraries.core)
 
+    implementation(libs.haze)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
 
