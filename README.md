@@ -1,83 +1,81 @@
-# 🌐 Language Selector Neo
+<p align="center">
+  <img src="app/src/main/ic_launcher-playstore.png" width="120" alt="Language Selector Neo icon">
+</p>
 
-**Change the language of individual Android apps without changing your whole system language.**
+<h1 align="center">Language Selector Neo</h1>
 
-Language Selector Neo is useful on Android 13+ ROMs that still include Android's per-app language service, but do not provide a complete settings UI for it.
+<p align="center">
+  Set the language of each app on Android 13+, without changing the system language.
+</p>
 
-> Forked from [VegaBobo/Language-Selector](https://github.com/VegaBobo/Language-Selector), with a focus on speed, clarity, Traditional Chinese support, and safer automated dependency maintenance.
-> 
-> All code changes in this fork were vibe-coded with Codex.
+<p align="center">
+  <a href="https://github.com/ezn24/Language-Selector-Neo/releases/latest"><img src="https://img.shields.io/github/v/release/ezn24/Language-Selector-Neo?label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Android-13%2B-3DDC84?logo=android&logoColor=white" alt="Android 13+">
+  <img src="https://img.shields.io/badge/needs-Shizuku%20%2F%20Root-555" alt="Needs Shizuku or root">
+</p>
 
-<div align="center">
-  <img src="src/preview_1.jpg" alt="Language Selector Neo app list" width="220" />
-  <img src="src/preview_2.jpg" alt="Language Selector Neo language picker" width="220" />
-</div>
+---
 
-## ✨ Highlights
+Language Selector Neo gives ROMs that ship Android's per-app language service, but no full settings screen for it, a fast and tidy way to pick a language for any installed app. Search the list, pin the languages you use, reset an app to the system default, and back everything up to a JSON file. Needs [Shizuku](https://shizuku.rikka.app/) or root.
 
-| Area | What Neo improves |
-| --- | --- |
-| 🚀 Speed | Shows the basic app list first, then scans language status in the background. |
-| 🔎 Search | A floating bottom search bar follows the keyboard and filters the app list in place. Enter submits the query instead of adding a new line. |
-| 🏷️ App status | Marks apps as `User`, `System`, or `Modified`. |
-| 📌 Pinned languages | Long-press favorite languages to keep them at the top and reuse them in the QS tile. |
-| 🧩 System apps | Show or hide system apps with a remembered toggle. |
-| 🌏 Localization | Adds Traditional Chinese support. |
-| 🔐 Maintenance | Uses Dependabot and GitHub Actions to keep dependencies and releases moving. |
+It is a fork of [VegaBobo/Language-Selector](https://github.com/VegaBobo/Language-Selector), reworked for speed, a cleaner UI, Traditional Chinese and automated dependency upkeep.
 
-## 🧰 What It Does
+> **Not a translator**: Neo only asks Android to launch an app with the locale you pick. If the app has no translation for it, the app keeps its original language.
 
-- Change the language of a specific app without changing the whole system language.
-- Reset an app back to the system default language.
-- Keep modified apps easy to find.
-- Search without covering the app list or switching to a separate full-screen view.
-- Use a Quick Settings tile to cycle the current foreground app through pinned languages.
+## Screenshots
 
-## ✅ Requirements
+<table align="center">
+  <tr>
+    <td align="center"><img src="src/preview_1.jpg" width="180" alt="App list"></td>
+    <td align="center"><img src="src/preview_2.jpg" width="180" alt="Language picker"></td>
+    <td align="center"><img src="src/preview_3.jpg" width="180" alt="Settings"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>App list: search, status tags, floating glass bar</sub></td>
+    <td align="center"><sub>Language picker: current language checked, pinned on top</sub></td>
+    <td align="center"><sub>Settings: theme, Shizuku status, backup and restore</sub></td>
+  </tr>
+</table>
 
-- Android 13 or newer.
-- Shizuku installed, running, and granted to this app.
-- Root may also be used on supported devices, but Shizuku is the normal recommended path.
+<p align="center"><sub>Light mode shown. The theme follows the system, or can be set to light, dark or pure black, with dynamic colour on Android 12+.</sub></p>
 
-Android 12 and older are not supported because the per-app language APIs this app uses were introduced with Android 13.
+## Features
 
-## 📦 Download
+- **Per-app language**: pick any locale for any installed app, or *System default* to reset it. System apps can be shown or hidden, and the choice is remembered.
+- **Fast list**: the app list shows first, language status is scanned in the background. Apps are tagged `System` or `Modified`.
+- **Search**: a floating button opens a search bar that follows the keyboard and filters in place; the list is never covered by a separate screen.
+- **Pinned languages**: long-press a language to pin it to the top. Pinned languages drive the Quick Settings tile, which cycles the foreground app through them.
+- **Backup and restore**: export every app's language to a JSON file. A restore shows how many apps are installed or missing before it applies anything, and apps not in the file are left alone.
+- **Automatic backup**: pick a folder and Neo writes a dated file when it is opened with a working language service, at most once per 24 hours. An incomplete scan never replaces an earlier backup.
+- **Design**: connected cards, a floating glass navigation bar, shared-axis page transitions, light / dark / pure-black and dynamic colour.
+- **Languages**: English, 繁體中文, 简体中文, 日本語 and Português (Brasil).
 
-Get the latest APK from the [GitHub Releases](https://github.com/ezn24/Language-Selector/releases) page.
+## Requirements
 
-## 🚦 Quick Start
+- An Android 13+ phone. Older versions lack the per-app language APIs.
+- [Shizuku](https://shizuku.rikka.app/) installed, running and granted to the app. Root also works on supported devices, but Shizuku is the recommended path.
 
-1. Install and start Shizuku.
-2. Install Language Selector Neo.
-3. Open the app and grant the Shizuku permission when prompted.
-4. Select an app from the list.
-5. Choose a language, or select system default to reset it.
+## How to use
 
-> Language Selector Neo does **not** translate apps. It only asks Android to launch the selected app with a chosen locale. If the app does not include that language, it may keep showing its original language.
+1. Install Neo from the [latest release](https://github.com/ezn24/Language-Selector-Neo/releases/latest).
+2. Start Shizuku, open Neo and grant the permission when asked.
+3. Tap an app, then choose a language, or *System default* to reset it.
+4. Optional: long-press a language to pin it, then add the **Language Selector Neo** tile to Quick Settings. The tile does not touch system apps and stays unavailable until a language is pinned.
 
-## Settings and backups
+## Build
 
-The App tab keeps search and filters with the list. Open Settings to check the language service,
-authorize Shizuku, or export per-app language overrides to a JSON document. Restore previews
-the number of installed and missing apps before applying anything. Apps omitted from the file
-are not reset. Backups contain package names and language tags, not app data.
+Needs JDK 21 and Android SDK Platform 37, with `ANDROID_HOME` set or `sdk.dir` in `local.properties`.
 
-Enable automatic backup and choose a folder in the Android document picker. Neo creates a new
-dated file when opened with a working language service, at most once per 24 hours. It does not
-run while the app is closed. An incomplete scan does not replace an earlier backup.
+```powershell
+.\gradlew.bat assembleDebug      # Windows
+```
 
-## Building
+```bash
+./gradlew assembleDebug          # Linux / macOS
+```
 
-Install JDK 21 and Android SDK Platform 37. Set `ANDROID_HOME` to the SDK directory (or configure
-`sdk.dir` in `local.properties`). On Windows run `.\gradlew.bat assembleDebug`; on Linux/macOS run
-`./gradlew assembleDebug`. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Pushing to `main` makes GitHub Actions build, sign and publish a release.
 
-## ⚡ Quick Settings Tile
+## Credits
 
-Pin one or more languages in the language picker, then add the Language Selector Neo tile from Android Quick Settings.
-
-The tile cycles the current foreground app through your pinned languages. It does not change system apps, and it will be unavailable until at least one language is pinned.
-
-## 📄 License
-
-This fork follows the upstream project's license. See [LICENSE](LICENSE).
+All code changes in this fork were vibe-coded with Codex and Claude Code. The interface follows [DroidCar](https://github.com/ezn24/DroidCar)'s design, which is itself based on [Morphe Manager](https://github.com/MorpheApp/morphe-manager). Licensed like the upstream project, see [LICENSE](LICENSE).
