@@ -26,9 +26,9 @@ It is a fork of [VegaBobo/Language-Selector](https://github.com/VegaBobo/Languag
 
 <table align="center">
   <tr>
-    <td align="center"><img src="src/preview_1.jpg" width="180" alt="App list"></td>
-    <td align="center"><img src="src/preview_2.jpg" width="180" alt="Language picker"></td>
-    <td align="center"><img src="src/preview_3.jpg" width="180" alt="Settings"></td>
+    <td align="center"><img src="src/screenshot-apps.jpg" width="180" alt="App list"></td>
+    <td align="center"><img src="src/screenshot-picker.jpg" width="180" alt="Language picker"></td>
+    <td align="center"><img src="src/screenshot-settings.jpg" width="180" alt="Settings"></td>
   </tr>
   <tr>
     <td align="center"><sub>App list: search, status tags, floating glass bar</sub></td>
