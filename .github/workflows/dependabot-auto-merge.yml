@@ -4,6 +4,10 @@ on:
   pull_request_target:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
+  schedule:
+    # Daily, after the Monday Dependabot runs (05:00 and 05:30 Hong Kong time = 21:00 and 21:30 UTC)
+    # and before the release scan at 22:15 UTC. pull_request_target no longer starts in this repository.
+    - cron: '50 21 * * *'
 
 permissions:
   contents: write
@@ -12,7 +16,7 @@ permissions:
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.base.ref == 'main') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.base.ref == 'main') }}
 
     steps:
       - name: Merge Dependabot PRs
