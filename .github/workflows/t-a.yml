@@ -1,0 +1,42 @@
+name: T-A same content pull_request
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.base.ref == 'main') }}
+
+    steps:
+      - name: Merge Dependabot PRs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/pulls"
+          numbers="$PR_NUMBER"
+          if [[ -z "$numbers" ]]; then
+            numbers=$(gh api --paginate "$endpoint?state=open&base=main&per_page=100" \
+              --jq '.[] | select(.user.login == "dependabot[bot]" and .draft == false) | .number')
+          fi
+
+          failed=0
+          for number in $numbers; do
+            sha=$(gh api "$endpoint/$number" --jq \
+              'select(.state == "open" and .base.ref == "main" and .user.login == "dependabot[bot]" and .draft == false) | .head.sha')
+            [[ -n "$sha" ]] || continue
+            echo "Merging Dependabot PR #$number at $sha"
+            if ! gh api --method PUT "$endpoint/$number/merge" \
+              -f merge_method=squash -f sha="$sha" --jq 'if .merged then .message else error(.message) end'; then
+              echo "::error::Failed to merge Dependabot PR #$number"
+              failed=1
+            fi
+          done
+          exit "$failed"
